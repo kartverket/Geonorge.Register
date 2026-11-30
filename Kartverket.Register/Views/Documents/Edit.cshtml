@@ -292,6 +292,19 @@
                 {
                     @Html.HiddenFor(model => model.documentUrlSchematron)
                 }
+
+                if (Model.register.name == "Tegneregler")
+                {
+                    <div class="form-group" id="approvalCartographyFile">
+                        @Html.LabelFor(model => model.CartographyFile, htmlAttributes: new { @class = "control-label col-md-2" })
+                        <div class="col-md-10">
+                            <select id="CartographyFile" name="CartographyFile" class="form-control" onchange="CheckOfficial(this.value);"></select>
+                            @Html.HiddenFor(model => model.CartographyDetailsUrl)
+                            @Html.ValidationMessageFor(model => model.CartographyFile, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                }
+
                 <hr />
 
             }
@@ -397,17 +410,6 @@
                         </div>
                     </div>
                 </div>
-                if (Model.register.name == "Tegneregler")
-                {
-                    <div class="form-group" id="approvalCartographyFile">
-                        @Html.LabelFor(model => model.CartographyFile, htmlAttributes: new { @class = "control-label col-md-2" })
-                        <div class="col-md-10">
-                            <select id="CartographyFile" name="CartographyFile" class="form-control" onchange="CheckOfficial(this.value);"></select>
-                            @Html.HiddenFor(model => model.CartographyDetailsUrl)
-                            @Html.ValidationMessageFor(model => model.CartographyFile, "", new { @class = "text-danger" })
-                        </div>
-                    </div>
-                }
                 if (Model.register.name == "Produktspesifikasjoner")
                 {
                     <div class="form-group">

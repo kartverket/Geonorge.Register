@@ -509,23 +509,30 @@ namespace Kartverket.Register.Services
         private void UpdateMetadataFair(string uuid, int fAIRStatusPerCent)
         {
             var url = WebConfigurationManager.AppSettings["ApiGeonorge"];
-            url = url + "metadata-update-fair/"+uuid+"/" + fAIRStatusPerCent.ToString();
-            using (var client = new HttpClient())
-            {
-                client.DefaultRequestHeaders.Accept.Clear();
-                try
-                {
-                    var response = client.GetAsync(new Uri(url)).Result;
+            url = url + "metadata-update-fair/" + uuid + "/" + fAIRStatusPerCent.ToString();
 
-                    if (response.StatusCode != HttpStatusCode.OK)
+            var username = WebConfigurationManager.AppSettings["ApiGeonorgeUsername"];
+            var password = WebConfigurationManager.AppSettings["ApiGeonorgePassword"];
+            var credentials = Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(username + ":" + password));
+
+            try
+            {
+                using (var request = new HttpRequestMessage(HttpMethod.Put, new Uri(url)))
+                {
+                    request.Headers.Authorization = new AuthenticationHeaderValue("Basic", credentials);
+
+                    using (var response = _httpClient.SendAsync(request).Result)
                     {
-                        Log.Error("Error updating metadata FAIR status: " + uuid + ", statuscode: " + response.StatusCode);
+                        if (!response.IsSuccessStatusCode)
+                        {
+                            Log.Error("Error updating metadata FAIR status: " + uuid + ", statuscode: " + response.StatusCode);
+                        }
                     }
                 }
-                catch (Exception ex)
-                { 
-                    Log.Error("Error updating metadata FAIR status: " + uuid, ex);
-                }
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Error updating metadata FAIR status: " + uuid, ex);
             }
         }
 

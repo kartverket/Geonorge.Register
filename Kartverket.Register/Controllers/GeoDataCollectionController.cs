@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
+using System.Net;
 using System.Web;
 using System.Web.Mvc;
 using Kartverket.Register.Resources;
@@ -102,7 +103,7 @@ namespace Kartverket.Register.Controllers
             try
             {
                 if (!(User.IsInRole(GeonorgeRoles.MetadataAdmin) || User.IsInRole(GeonorgeRoles.MetadataEditor)))
-                    new HttpUnauthorizedResult();
+                    return new HttpStatusCodeResult(HttpStatusCode.Forbidden);
 
                 var org = _dbContext.Organizations.Where(o => o.systemId.ToString() == ownerId).FirstOrDefault();
                 collection.systemId = Guid.NewGuid();
@@ -145,7 +146,7 @@ namespace Kartverket.Register.Controllers
                 var geodataCollection = _dbContext.GeoDataCollections.Where(g => g.systemId.ToString() == systemId).FirstOrDefault();
 
                 if (!(User.IsInRole(GeonorgeRoles.MetadataAdmin) || (User.IsInRole(GeonorgeRoles.MetadataEditor) && geodataCollection.Owner == ClaimsPrincipal.Current.GetOrganizationName()) ))
-                    new HttpUnauthorizedResult();
+                    return new HttpStatusCodeResult(HttpStatusCode.Forbidden);
 
                 geodataCollection.Title = sanitizer.Sanitize(collection.Title);
                 geodataCollection.SeoName = RegisterUrls.MakeSeoFriendlyString(sanitizer.Sanitize(collection.Title));
@@ -239,7 +240,7 @@ namespace Kartverket.Register.Controllers
                 var geocollection = _dbContext.GeoDataCollections.Where(g => g.systemId.ToString() == id).FirstOrDefault();
 
                 if (!(User.IsInRole(GeonorgeRoles.MetadataAdmin) || (User.IsInRole(GeonorgeRoles.MetadataEditor) && geocollection.Owner == ClaimsPrincipal.Current.GetOrganizationName())))
-                    new HttpUnauthorizedResult();
+                    return new HttpStatusCodeResult(HttpStatusCode.Forbidden);
 
                 _dbContext.GeoDataCollections.Remove(geocollection);
                 _dbContext.SaveChanges();
